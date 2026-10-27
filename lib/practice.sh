@@ -83,6 +83,7 @@ practice_task() {
   else
     header "$TITLE  ·  $DOMAIN  ·  ~${MINUTES} min"
     render_md "$C_DIR/task.md"
+    [[ -n "$VIDEO" ]] && echo "  ${C_DIM}▶ Video walkthrough: $VIDEO${C_RESET}"
   fi
   echo
   practice_hints

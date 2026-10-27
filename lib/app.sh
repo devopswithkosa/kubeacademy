@@ -113,11 +113,12 @@ screen_home() {
 
   _add "Take a mock exam"             "50 min"  "$U_BOLD"  exam
   local track
-  for track in cka troubleshooting guided community; do
+  for track in cka youtube troubleshooting guided community; do
     progress_track "$track"
     (( PROG_TOTAL )) || continue
     case "$track" in
       cka) _add "CKA exam questions" "$PROG_DONE/$PROG_TOTAL $SYM_OK" "" "track:cka" ;;
+      youtube) _add "Video questions (YouTube)" "$PROG_DONE/$PROG_TOTAL $SYM_OK" "" "track:youtube" ;;
       troubleshooting) _add "Troubleshooting tickets" "$PROG_DONE/$PROG_TOTAL $SYM_OK" "" "track:troubleshooting" ;;
       guided) _add "Guided best-practice labs" "$PROG_DONE/$PROG_TOTAL $SYM_OK" "" "track:guided" ;;
       *) _add "${track^} challenges" "$PROG_DONE/$PROG_TOTAL $SYM_OK" "" "track:$track" ;;
@@ -188,6 +189,20 @@ EOF
  policy, DNS, Ingress, Gateway API, storage.
 EOF
       ;;
+    track:youtube)
+      progress_track youtube
+      cat <<EOF
+# Video questions
+~ $PROG_DONE of $PROG_TOTAL solved
+
+ The CKA exam questions from the DevOps with
+ Kosa YouTube series. Same names and values as
+ the video, so you can follow along.
+
+ Watch the walkthrough, then solve it here
+ on a real cluster and check your work.
+EOF
+      ;;
     track:troubleshooting)
       progress_track troubleshooting
       cat <<EOF
@@ -237,6 +252,7 @@ screen_browse() {
   _ui_reset_inputs
   case "$track" in
     cka) UI_TITLE="CKA exam questions" ;;
+    youtube) UI_TITLE="Video questions" ;;
     troubleshooting) UI_TITLE="Troubleshooting tickets" ;;
     guided) UI_TITLE="Guided labs" ;;
     *) UI_TITLE="${track^} challenges" ;;
@@ -278,6 +294,7 @@ _challenge_preview() {
   echo "# $TITLE"
   echo "~ $DOMAIN $SYM_DOT $(_level_label "$DIFFICULTY") $SYM_DOT ~$MINUTES min$( [[ "$TYPE" == guided ]] && echo " $SYM_DOT $(ls "$dir"/steps/[0-9]*.md 2>/dev/null | wc -l | tr -d ' ') steps")"
   if progress_solved "$id"; then echo "+ $SYM_OK solved"; fi
+  [[ -n "$VIDEO" ]] && echo "~ ▶ Video: $VIDEO"
   [[ "$DISRUPTIVE" == true ]] && echo "! Breaks part of the cluster on purpose (repaired on cleanup)"
   missing=$(missing_requirements)
   [[ -n "$missing" ]] && echo "- Needs: $missing"

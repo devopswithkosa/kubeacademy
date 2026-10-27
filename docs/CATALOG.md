@@ -121,3 +121,13 @@
 | `secret-key-missing` | CreateContainerConfigError: Secret key not found | troubleshooting | 🟢 easy | 5 | 🎯 |
 | `service-no-endpoints` | Service answers nothing: no endpoints | troubleshooting | 🟡 medium | 6 | 🎯 |
 | `top-cpu-pod-to-file` | Which Pod is burning the CPU? | troubleshooting | 🟢 easy | 4 | 🎯 |
+
+## 🎬 Video questions (DevOps with Kosa)
+
+| ID | Title | Domain | Level | ⏱️ Min | Mode |
+|---|---|---|---|:---:|:---:|
+| `kosa-q1-recover-deployment-pv` | Q1 · Recover a Deployment and preserve data (PV and PVC) | storage | 🟡 medium | 7 | — |
+| `kosa-q2-priorityclass` | Q2 · PriorityClass one below the highest | workloads | 🟢 easy | 4 | — |
+| `kosa-q3-storageclass` | Q3 · StorageClass: create and make it the only default | storage | 🟢 easy | 4 | — |
+| `kosa-q4-cri-dockerd-sysctl` | Q4 · Set up cri-dockerd and kernel parameters | architecture | 🟢 easy | 6 | — |
+| `kosa-q5-hpa-stabilization` | Q5 · HPA with a scale-down stabilization window | workloads | 🟡 medium | 6 | — |

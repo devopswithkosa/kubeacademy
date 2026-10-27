@@ -9,6 +9,7 @@ source "$ROOT/lib/registry.sh"
 track_header() {
   case "$1" in
     cka) echo "🟦 CKA-style tasks" ;;
+    youtube) echo "🎬 Video questions (DevOps with Kosa)" ;;
     troubleshooting) echo "🟥 Troubleshooting tickets" ;;
     guided) echo "🟪 Guided best-practice labs" ;;
     community) echo "🟩 Community" ;;
