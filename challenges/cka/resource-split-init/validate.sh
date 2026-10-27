@@ -3,7 +3,7 @@ source "${KA_LIB:?run via ./lab}/checks.sh"
 
 D=deploy/$DEPLOY
 WORKER=$(ka_worker)
-INIT='{.spec.template.spec.initContainers[?(@.name=="init-setup")].resources'
+INIT='{.spec.template.spec.initContainers[?(@.name=="fetch-assets")].resources'
 MAIN='{.spec.template.spec.containers[?(@.name=="web")].resources'
 
 ALLOC_CPU=$(to_millicores "$(jp "node/$WORKER" "" '{.status.allocatable.cpu}')")
@@ -20,19 +20,19 @@ check_sh "All 3 Pods are Running and Ready with the new resources" '
   [[ "$(jp "$D" "$NS" "{.status.updatedReplicas}")" == 3 ]] &&
   [[ "$(jp "$D" "$NS" "{.status.readyReplicas}")" == 3 ]]
 '
-check_sh "CPU and memory requests set on init-setup and web" '
+check_sh "CPU and memory requests set on fetch-assets and web" '
   (( $(cpu "$INIT" requests) > 0 && $(mem "$INIT" requests) > 0 &&
      $(cpu "$MAIN" requests) > 0 && $(mem "$MAIN" requests) > 0 ))
 '
-check_sh "CPU and memory limits set on init-setup and web" '
+check_sh "CPU and memory limits set on fetch-assets and web" '
   (( $(cpu "$INIT" limits) > 0 && $(mem "$INIT" limits) > 0 &&
      $(cpu "$MAIN" limits) > 0 && $(mem "$MAIN" limits) > 0 ))
 '
-check_sh "init-setup requests == web requests" '
+check_sh "fetch-assets requests == web requests" '
   (( $(cpu "$MAIN" requests) > 0 && $(mem "$MAIN" requests) > 0 )) &&
     [[ $(cpu "$INIT" requests) == $(cpu "$MAIN" requests) && $(mem "$INIT" requests) == $(mem "$MAIN" requests) ]]
 '
-check_sh "init-setup limits == web limits" '
+check_sh "fetch-assets limits == web limits" '
   (( $(cpu "$MAIN" limits) > 0 && $(mem "$MAIN" limits) > 0 )) &&
     [[ $(cpu "$INIT" limits) == $(cpu "$MAIN" limits) && $(mem "$INIT" limits) == $(mem "$MAIN" limits) ]]
 '

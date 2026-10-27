@@ -25,7 +25,7 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: $WORKER
       initContainers:
-      - name: init-setup
+      - name: fetch-assets
         image: busybox:1.36
         command: ["sh", "-c", "echo preparing $DEPLOY assets && sleep 5"]
       containers:

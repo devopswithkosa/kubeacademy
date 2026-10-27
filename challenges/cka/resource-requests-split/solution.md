@@ -10,8 +10,8 @@ kubectl get pods -A -o wide --field-selector spec.nodeName={{WORKER}}
 Example (1 CPU / ~1.9Gi node): allocatable 1000m CPU, 1900Mi memory; other Pods already
 request ~200m CPU and ~150Mi memory.
 
-- CPU: (1000m − 200m) ÷ {{REPLICAS}} ≈ {{EX_CPU}}m → ~10% headroom, at most the 300m limit → **{{EX_CPU_PICK}}m**
-- Memory: (1900Mi − 150Mi) ÷ {{REPLICAS}} ≈ {{EX_MEM}}Mi → ~10% headroom, at most the 500Mi limit → **{{EX_MEM_PICK}}Mi**
+- CPU: (1000m − 200m) ÷ {{REPLICAS}} ≈ {{EX_CPU}}m → ~10% headroom, at most the 400m limit → **{{EX_CPU_PICK}}m**
+- Memory: (1900Mi − 150Mi) ÷ {{REPLICAS}} ≈ {{EX_MEM}}Mi → ~10% headroom, at most the 640Mi limit → **{{EX_MEM_PICK}}Mi**
 
 2. Apply the new requests without getting stuck in a rolling update:
 

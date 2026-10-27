@@ -58,7 +58,7 @@ echo "node $WORKER: allocatable ${alloc_cpu}m/${alloc_mem}Mi, other Pods ${used_
 # 3. Same requests and limits on the init container and the main container.
 R="{\"requests\":{\"cpu\":\"${cpu}m\",\"memory\":\"${mem}Mi\"},\"limits\":{\"cpu\":\"${cpu}m\",\"memory\":\"${mem}Mi\"}}"
 kubectl -n "$NS" patch deploy "$DEPLOY" -p "{\"spec\":{\"template\":{\"spec\":{
-  \"initContainers\":[{\"name\":\"init-setup\",\"resources\":$R}],
+  \"initContainers\":[{\"name\":\"fetch-assets\",\"resources\":$R}],
   \"containers\":[{\"name\":\"web\",\"resources\":$R}]}}}}"
 
 kubectl -n "$NS" scale deploy "$DEPLOY" --replicas=3

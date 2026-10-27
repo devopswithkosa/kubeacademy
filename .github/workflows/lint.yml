@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# Read-only token: workflows cannot push, tag or change the repo.
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest

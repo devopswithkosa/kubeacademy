@@ -3,10 +3,10 @@
 The web shop in namespace `{{NS}}` is published with an Ingress named `shop`. The team is
 moving to the **Gateway API** and wants the same behaviour, including **HTTPS**.
 
-A GatewayClass named `nginx-class` is already installed in the cluster.
+The cluster already provides the GatewayClass `{{GWCLASS}}`; use it for the new Gateway.
 
 1. Create a **Gateway** named `shop-gateway` in namespace `{{NS}}` that uses the GatewayClass
-   `nginx-class`, has the hostname **`{{HOST}}`** and keeps the existing TLS and
+   `{{GWCLASS}}`, has the hostname **`{{HOST}}`** and keeps the existing TLS and
    listener configuration of the Ingress `shop`
 2. Create an **HTTPRoute** named `shop-route` in namespace `{{NS}}`, attached to
    `shop-gateway`, with the hostname **`{{HOST}}`**, that keeps the existing

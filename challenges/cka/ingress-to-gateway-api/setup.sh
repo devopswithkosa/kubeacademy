@@ -83,9 +83,9 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
 metadata:
-  name: nginx-class
+  name: $GWCLASS
 spec:
-  controllerName: example.net/nginx-gateway-controller
+  controllerName: example.net/lab-gateway-controller
 YAML
 
 # Re-run: remove the answer objects if they exist.

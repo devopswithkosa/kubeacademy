@@ -10,7 +10,7 @@ MATCHES=$(jp "$RT" "$NS" '{range .spec.rules[*].matches[*]}{.path.type}|{.path.v
 BACKENDS=$(jp "$RT" "$NS" '{range .spec.rules[*].backendRefs[*]}{.name}|{.port}{"\n"}{end}')
 
 check    "Gateway 'shop-gateway' exists in '$NS'"   kubectl -n "$NS" get "$GW"
-check_eq "Gateway uses GatewayClass nginx-class"  nginx-class  jp "$GW" "$NS" '{.spec.gatewayClassName}'
+check_eq "Gateway uses GatewayClass $GWCLASS"  "$GWCLASS"  jp "$GW" "$NS" '{.spec.gatewayClassName}'
 check_sh "Gateway has an HTTPS listener on port 443"       'grep -q "^HTTPS|443|" <<<"$LISTENERS"'
 check_sh "HTTPS listener hostname is $HOST" \
   'grep -qF "HTTPS|443|$HOST|" <<<"$LISTENERS"'

@@ -28,10 +28,10 @@ spec:
         - containerPort: 80
         resources:
           requests:
-            cpu: 100m
-            memory: 100Mi
+            cpu: 50m
+            memory: 64Mi
           limits:
-            cpu: 300m
-            memory: 500Mi
+            cpu: 400m
+            memory: 640Mi
 YAML
 wait_deploy "$NS" "$DEPLOY" 180s

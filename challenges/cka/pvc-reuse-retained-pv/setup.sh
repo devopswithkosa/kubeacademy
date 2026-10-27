@@ -86,7 +86,7 @@ spec:
     spec:
       containers:
       - name: mariadb
-        image: mariadb:10.6
+        image: mariadb:11.4
         env:
         - name: MARIADB_ROOT_PASSWORD
           value: $NS-root

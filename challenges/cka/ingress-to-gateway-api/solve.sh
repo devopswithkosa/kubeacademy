@@ -11,7 +11,7 @@ metadata:
   name: shop-gateway
   namespace: $NS
 spec:
-  gatewayClassName: nginx-class
+  gatewayClassName: $GWCLASS
   listeners:
   - name: https
     protocol: HTTPS

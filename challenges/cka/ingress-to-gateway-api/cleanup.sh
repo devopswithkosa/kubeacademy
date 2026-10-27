@@ -4,7 +4,7 @@ source "${KA_LIB:?run via ./lab}/k8s.sh"
 CRDS=https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.1.0/standard-install.yaml
 
 kubectl delete namespace "$NS" --ignore-not-found --wait=false
-kubectl delete gatewayclass nginx-class --ignore-not-found >/dev/null 2>&1
+kubectl delete gatewayclass "$GWCLASS" --ignore-not-found >/dev/null 2>&1
 
 # Remove the CRDs only if this lab installed them.
 if [[ -f "$KA_STATE/installed-gateway-crds" ]]; then

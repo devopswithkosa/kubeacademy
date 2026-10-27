@@ -47,10 +47,10 @@ done < <(kubectl get pods -A --field-selector "spec.nodeName=$WORKER" \
 # 2. Equal share per replica with ~10% headroom, rounded down to 10, capped at the limits.
 cpu=$(( (alloc_cpu - used_cpu) / REPLICAS * 9 / 10 / 10 * 10 ))
 mem=$(( (alloc_mem - used_mem) / REPLICAS * 9 / 10 / 10 * 10 ))
-(( cpu > 300 )) && cpu=300
-(( mem > 500 )) && mem=500
+(( cpu > 400 )) && cpu=400
+(( mem > 640 )) && mem=640
 echo "node $WORKER: allocatable ${alloc_cpu}m/${alloc_mem}Mi, other Pods ${used_cpu}m/${used_mem}Mi -> ${cpu}m/${mem}Mi per replica"
-(( cpu > 100 && mem > 100 )) || { echo "not enough free capacity on $WORKER"; exit 1; }
+(( cpu > 50 && mem > 64 )) || { echo "not enough free capacity on $WORKER"; exit 1; }
 
 kubectl -n "$NS" set resources deploy "$DEPLOY" -c "$DEPLOY" --requests="cpu=${cpu}m,memory=${mem}Mi"
 kubectl -n "$NS" scale deploy "$DEPLOY" --replicas="$REPLICAS"

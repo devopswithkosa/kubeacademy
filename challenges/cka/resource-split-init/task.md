@@ -2,7 +2,7 @@
 
 The `{{DEPLOY}}` Deployment in the `{{NS}}` namespace runs **3** replicas, all pinned to node
 `{{WORKER}}`. Its containers have no resource requests or limits, which makes the node unstable
-under load. Each Pod has an init container `init-setup` and a main container `web`.
+under load. Each Pod has an init container `fetch-assets` and a main container `web`.
 
 1. Scale the `{{DEPLOY}}` Deployment down to **0** replicas.
 2. Edit the Deployment so that `{{WORKER}}`'s **allocatable** CPU and memory are divided evenly

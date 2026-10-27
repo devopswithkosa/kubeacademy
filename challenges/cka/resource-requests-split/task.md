@@ -7,8 +7,8 @@ Current resources of the `{{DEPLOY}}` container:
 
 | | CPU | Memory |
 |---|---|---|
-| requests | 100m | 100Mi |
-| limits | 300m | 500Mi |
+| requests | 50m | 64Mi |
+| limits | 400m | 640Mi |
 
 1. Change the container's **requests** so that the {{REPLICAS}} replicas **equally share the node's
    available resources** — the resources of `{{WORKER}}` that other Pods haven't already requested
