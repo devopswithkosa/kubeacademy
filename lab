@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# KubeAcademy — Kubernetes exam simulator, troubleshooting challenges and guided labs.
+# Run `lab help` for usage.
+set -o pipefail
+
+# Many cloud shells (Killercoda included) start with the C locale, which garbles ✔ ↑ ↓ and
+# makes bash count bytes instead of characters. Switch to a UTF-8 locale when one exists.
+if [[ "$(locale charmap 2>/dev/null)" != UTF-8 ]]; then
+  for _l in C.UTF-8 C.utf8 en_US.UTF-8 en_US.utf8; do
+    if locale -a 2>/dev/null | grep -qx "$_l"; then export LC_ALL="$_l"; break; fi
+  done
+fi
+
+KA_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+source "$KA_ROOT/lib/common.sh"
+require_bash4
+source "$KA_LIB/k8s.sh"
+source "$KA_LIB/registry.sh"
+source "$KA_LIB/picker.sh"
+source "$KA_LIB/exam.sh"
+source "$KA_LIB/practice.sh"
+source "$KA_LIB/menu.sh"
+source "$KA_LIB/progress.sh"
+source "$KA_LIB/ui.sh"
+source "$KA_LIB/app.sh"
+source "$KA_LIB/selftest.sh"
+
+usage() {
+  cat <<EOF
+${C_BOLD}KubeAcademy${C_RESET} — practise Kubernetes on a real cluster
+
+${C_BOLD}New here?${C_RESET}
+  lab                    open the menu UI (arrow keys) — everything is in there
+  lab where              text summary: what's active + what to run next
+  lab menu               simple numbered menu (if the UI doesn't work)
+  lab guide              step-by-step guide (also GUIDE.md)
+
+${C_BOLD}Exam mode${C_RESET} (random questions, timer, auto-grading)
+  lab exam [--count N] [--minutes M] [--seed S] [--track "cka troubleshooting"]
+  lab q <n>              show question n
+  lab status             time left and question list
+  lab timer              live countdown (keep it open in a second tab)
+  lab flag <n>           flag/unflag a question for review
+  lab submit             finish early and grade
+  lab results            last exam's scorecard       lab history   all past scores
+  lab review             walk through answers + solutions
+  lab retry <n>          practise exam question n again on its own
+  lab progress           what you've solved so far
+  lab reset              clean up the exam environment
+
+${C_BOLD}Practice mode${C_RESET} (one challenge, no timer)
+  lab list [--track T] [--tag X]   list challenges
+  lab info <id>          details for one challenge
+  lab start <id|number>  set up a challenge and show the task
+  lab task               show the task again
+  lab check              validate your work (guided: check the current step)
+  lab hint               next hint
+  lab solution           show the solution
+  lab step <n>           (guided) jump to a step
+  lab cleanup            remove the challenge's resources
+
+${C_BOLD}Authoring${C_RESET}
+  lab new <id> [--track community] [--guided]   create a challenge from the template
+  lab lint               check every challenge's structure
+  lab selftest [id...]   on a cluster: untouched challenges must score 0
+
+${C_BOLD}Setup${C_RESET}
+  lab doctor             check the cluster and tools
+  lab install            put 'lab' on your PATH and enable the prompt timer
+EOF
+}
+
+cmd_list() {
+  local track="" tag=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --track) track="$2"; shift 2 ;;
+      --tag) tag="$2"; shift 2 ;;
+      *) track="$1"; shift ;;
+    esac
+  done
+  local dir n=0 last="" exam
+  while read -r dir; do
+    n=$(( n + 1 ))
+    load_challenge "$dir"
+    [[ -z "$track" || "$C_TRACK" == "$track" ]] || continue
+    [[ -z "$tag" || " $TAGS " == *" $tag "* ]] || continue
+    if [[ "$C_TRACK" != "$last" ]]; then
+      last="$C_TRACK"
+      printf '\n%s%s%s\n' "$C_BOLD$C_CYAN" "${C_TRACK^^}" "$C_RESET"
+      printf '  %s%-4s %-34s %-40s %-15s %-7s %s%s\n' "$C_DIM" "#" "ID" "Title" "Domain" "Level" "Exam" "$C_RESET"
+    fi
+    exam=""; [[ "$EXAM" == true ]] && exam="✔"
+    [[ "$TYPE" == guided ]] && exam="guided"
+    printf '  %-4s %-34s %-40s %-15s %-7s %s\n' "$n" "$C_ID" "$(trunc "$TITLE" 40)" "$DOMAIN" "$DIFFICULTY" "$exam"
+  done < <(challenge_dirs)
+  echo
+  echo "${C_DIM}Start one with: lab start <id or #>${C_RESET}"
+}
+
+cmd_info() {
+  local dir
+  dir=$(challenge_dir "${1:?usage: lab info <id>}") || die "unknown challenge: $1"
+  load_challenge "$dir"
+  header "$TITLE"
+  printf '  %-12s %s\n' ID "$C_ID" Track "$C_TRACK" Type "$TYPE" Domain "$DOMAIN" Difficulty "$DIFFICULTY" \
+    Minutes "$MINUTES" Weight "$WEIGHT" Exam "$EXAM" Group "${GROUP:--}" Disruptive "$DISRUPTIVE" \
+    Requires "${REQUIRES:--}" Tags "${TAGS:--}"
+  [[ -n "$VIDEO" ]] && printf '  %-12s %s\n' Video "$VIDEO"
+  [[ -n "$AUTHOR" ]] && printf '  %-12s %s\n' Author "$AUTHOR"
+  local missing; missing=$(missing_requirements)
+  [[ -z "$missing" ]] || warn "missing on this machine: $missing"
+}
+
+cmd_doctor() {
+  header "Environment check"
+  local t
+  for t in kubectl curl openssl ssh helm jq timeout; do
+    if command -v "$t" >/dev/null 2>&1; then ok "$t"; else warn "$t not found (some challenges need it)"; fi
+  done
+  if api_up; then
+    ok "Kubernetes API reachable ($(kubectl config current-context 2>/dev/null))"
+    kubectl get nodes -o wide 2>/dev/null | sed 's/^/    /'
+    local worker; worker=$(ka_worker)
+    ok "worker node: $worker   control plane: $(ka_controlplane)"
+    if [[ "$worker" != "$(hostname -s)" ]]; then
+      if on_node "$worker" true 2>/dev/null; then ok "ssh to $worker works"
+      else warn "cannot ssh to $worker (node-level challenges will fail)"; fi
+    fi
+  else
+    err "Kubernetes API not reachable"
+  fi
+  exam_load
+  [[ -n "$STATUS" ]] && info "exam state: $STATUS"
+  practice_load
+  [[ -n "$P_ID" ]] && info "active practice challenge: $P_ID"
+  return 0
+}
+
+cmd_install() {
+  local target=/usr/local/bin/lab
+  if as_root ln -sf "$KA_ROOT/lab" "$target" 2>/dev/null; then
+    ok "linked $target -> $KA_ROOT/lab"
+  else
+    warn "could not write $target; add this to your PATH instead: export PATH=\"$KA_ROOT:\$PATH\""
+  fi
+  install_prompt_hook
+  ok "prompt timer enabled (run: source ~/.bashrc)"
+}
+
+main() {
+  local cmd="${1:-home}"
+  shift || true
+  case "$cmd" in
+    exam) exam_start "$@" ;;
+    q|question) exam_show_question "$@" ;;
+    status) exam_status ;;
+    timer) exam_live_timer ;;
+    flag) exam_flag "$@" ;;
+    submit) exam_submit ;;
+    results) exam_results "$@" ;;
+    history) exam_history ;;
+    review) exam_review ;;
+    retry) exam_retry "$@" ;;
+    progress) progress_report ;;
+    reset) exam_reset ;;
+    __timer) exam_timer_loop ;;
+
+    list|ls) cmd_list "$@" ;;
+    info) cmd_info "$@" ;;
+    start) practice_start "$@" ;;
+    task) practice_task "$@" ;;
+    check) practice_check "$@" ;;
+    hint) practice_hint "$@" ;;
+    solution) practice_solution "$@" ;;
+    step) practice_step "$@" ;;
+    cleanup) practice_cleanup "$@" ;;
+
+    new) bash "$KA_ROOT/scripts/new-challenge.sh" "$@" ;;
+    lint) bash "$KA_ROOT/scripts/lint.sh" "$@" ;;
+    selftest) cmd_selftest "$@" ;;
+    doctor) cmd_doctor ;;
+    install) cmd_install ;;
+    home)
+      if [[ -t 0 && -t 1 && -z "${KA_NO_TUI:-}" ]]; then app_main
+      else cmd_where; fi ;;
+    ui) [[ -t 0 && -t 1 ]] || die "the menu needs an interactive terminal"; app_main ;;
+    where|w) cmd_where ;;
+    menu) cmd_menu ;;
+    guide) cmd_guide ;;
+    help|-h|--help) usage ;;
+    *) usage; die "unknown command: $cmd" ;;
+  esac
+}
+
+main "$@"
