@@ -95,8 +95,8 @@ Under every task you'll see a grey line reminding you of these commands.
 
 ### 🎬 Follow along with the videos
 
-Every question in the [DevOps with Kosa](https://www.youtube.com/@devopswithkosa) CKA series has a
-matching lab. Open **Video questions (YouTube)** in the menu, or:
+Every question in the [🔥 CKA EXAM QUESTIONS](https://www.youtube.com/playlist?list=PLBg2p-8yA4KU) playlist on
+[DevOps with Kosa](https://www.youtube.com/@devopswithkosa) has a matching lab. Open **Video questions (YouTube)** in the menu, or:
 
 ```bash
 lab start kosa-q1-recover-deployment-pv
