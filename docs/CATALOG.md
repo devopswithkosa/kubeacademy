@@ -131,3 +131,4 @@
 | `kosa-q3-storageclass` | Q3 · StorageClass: create and make it the only default | storage | 🟢 easy | 4 | — |
 | `kosa-q4-cri-dockerd-sysctl` | Q4 · Set up cri-dockerd and kernel parameters | architecture | 🟢 easy | 6 | — |
 | `kosa-q5-hpa-stabilization` | Q5 · HPA with a scale-down stabilization window | workloads | 🟡 medium | 6 | — |
+| `kosa-q6-resource-requests-split` | Q6 · Split a node's resources across WordPress replicas | workloads | 🟡 medium | 8 | — |

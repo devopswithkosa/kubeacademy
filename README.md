@@ -2,7 +2,7 @@
 
 ![CKA tasks](https://img.shields.io/badge/CKA_tasks-39-326CE5?logo=kubernetes&logoColor=white)
 ![Troubleshooting](https://img.shields.io/badge/troubleshooting-18-E11D48?logo=kubernetes&logoColor=white)
-![Video questions](https://img.shields.io/badge/video_questions-5-FF0000?logo=youtube&logoColor=white)
+![Video questions](https://img.shields.io/badge/video_questions-6-FF0000?logo=youtube&logoColor=white)
 ![Guided labs](https://img.shields.io/badge/guided_labs-40-8B5CF6?logo=kubernetes&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-22C55E)
 
@@ -215,7 +215,7 @@ move on.
 | Track | What you practise | Count |
 |---|---|:---:|
 | `cka` | **Cluster:** etcd backup & restore, kubeadm upgrade, certificates, RBAC, CSR users, static Pods, CRDs, Helm, Kustomize, drain, cri-dockerd. **Workloads:** HPA, sidecars, init containers, rollouts & rollback, ConfigMaps/Secrets, node affinity, taints, priority classes, CronJobs, PDBs, resources. **Networking:** NetworkPolicy (choose and write), Services, Ingress, Gateway API, DNS, TLS. **Storage:** PV/PVC, StorageClasses, StatefulSets | 39 |
-| `youtube` | The questions from the **DevOps with Kosa** YouTube series, with the same names and values as each video so you can follow along: PV & PVC recovery, PriorityClass, StorageClass, cri-dockerd + sysctl, HPA stabilization window | 5 |
+| `youtube` | The questions from the **DevOps with Kosa** YouTube series, with the same names and values as each video so you can follow along: PV & PVC recovery, PriorityClass, StorageClass, cri-dockerd + sysctl, HPA stabilization window, resource requests split | 6 |
 | `troubleshooting` | ImagePullBackOff, CrashLoopBackOff, OOMKilled, Pending (selector, memory, PVC), empty Services, probes, missing Secret keys, RBAC, blocking NetworkPolicies, CoreDNS, kubelet, kube-scheduler, controller-manager, broken kubeconfig, top CPU Pod, logs | 18 |
 | `guided` | Probes, resources, rollouts, PDBs, affinity, security contexts, Pod Security, RBAC, network policies, StatefulSets, drain, etcd backup, Helm, Kustomize | 40 |
 
